@@ -1,0 +1,247 @@
+// Source code is decompiled from a .class file using FernFlower decompiler.
+import java.io.PrintStream;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Scanner;
+
+public class driver {
+   public driver() {
+   }
+
+   public static void main(String[] var0) {
+      List var1 = DatasetReader.readBooks("data.csv");
+      Scanner var2 = new Scanner(System.in);
+
+      int var3;
+      do {
+         System.out.println("Current working directory: " + System.getProperty("user.dir"));
+         System.out.println("\n--- Amazon Bestsellers Queries ---");
+         System.out.println("1. Total number of books by an author");
+         System.out.println("2. Show all authors");
+         System.out.println("3. Show all books by an author");
+         System.out.println("4. Show all books with a given rating");
+         System.out.println("5. Show price of all books by an author");
+         System.out.println("0. Exit");
+         System.out.print("Enter your choice: ");
+         var3 = var2.nextInt();
+         var2.nextLine();
+         switch (var3) {
+            case 0:
+               System.out.println("Exiting...");
+               break;
+            case 1:
+               System.out.print("Enter author name: ");
+               String var4 = var2.nextLine();
+               PrintStream var10000 = System.out;
+               int var10001 = countBooksByAuthor(var1, var4);
+               var10000.println("Total books: " + var10001);
+               break;
+            case 2:
+               System.out.println("All authors:");
+               printAllAuthors(var1);
+               break;
+            case 3:
+               System.out.print("Enter author name: ");
+               String var5 = var2.nextLine();
+               System.out.println("Books by " + var5 + ":");
+               printBooksByAuthor(var1, var5);
+               break;
+            case 4:
+               System.out.print("Enter rating: ");
+               double var6 = var2.nextDouble();
+               System.out.println("Books with rating " + var6 + ":");
+               printBooksByRating(var1, var6);
+               break;
+            case 5:
+               System.out.print("Enter author name: ");
+               String var8 = var2.nextLine();
+               System.out.println("Books and prices by " + var8 + ":");
+               printBooksAndPricesByAuthor(var1, var8);
+               break;
+            default:
+               System.out.println("Invalid choice. Try again.");
+         }
+      } while(var3 != 0);
+
+      var2.close();
+   }
+
+   public static int countBooksByAuthor(List<Book> var0, String var1) {
+      int var2 = 0;
+      Iterator var3 = var0.iterator();
+
+      while(var3.hasNext()) {
+         Book var4 = (Book)var3.next();
+         if (var4.getAuthor().equalsIgnoreCase(var1)) {
+            ++var2;
+         }
+      }
+
+      return var2;
+   }
+
+   public static void printAllAuthors(List<Book> var0) {
+      HashSet var1 = new HashSet();
+      Iterator var2 = var0.iterator();
+
+      while(var2.hasNext()) {
+         Book var3 = (Book)var2.next();
+         var1.add(var3.getAuthor());
+      }
+
+      var2 = var1.iterator();
+
+      while(var2.hasNext()) {
+         String var4 = (String)var2.next();
+         System.out.println(var4);
+      }
+
+   }
+
+   public static void printBooksByAuthor(List<Book> var0, String var1) {
+      Iterator var2 = var0.iterator();
+
+      while(var2.hasNext()) {
+         Book var3 = (Book)var2.next();
+         if (var3.getAuthor().equalsIgnoreCase(var1)) {
+            System.out.println(var3.getTitle());
+         }
+      }
+
+   }
+
+   public static void printBooksByRating(List<Book> var0, double var1) {
+      Iterator var3 = var0.iterator();
+
+      while(var3.hasNext()) {
+         Book var4 = (Book)var3.next();
+         if (var4.getUserRating() == var1) {
+            PrintStream var10000 = System.out;
+            String var10001 = var4.getTitle();
+            var10000.println(var10001 + " by " + var4.getAuthor());
+         }
+      }
+
+   }
+
+   public static void printBooksAndPricesByAuthor(List<Book> var0, String var1) {
+      Iterator var2 = var0.iterator();
+
+      while(var2.hasNext()) {
+         Book var3 = (Book)var2.next();
+         if (var3.getAuthor().equalsIgnoreCase(var1)) {
+            PrintStream var10000 = System.out;
+            String var10001 = var3.getTitle();
+            var10000.println(var10001 + " - $" + var3.getPrice());
+         }
+      }
+
+   }
+}
+
+DatasetReader code
+// Source code is decompiled from a .class file using FernFlower decompiler.
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.util.ArrayList;
+import java.util.List;
+
+public class DatasetReader {
+   public DatasetReader() {
+   }
+
+   public static List<Book> readBooks(String var0) {
+      ArrayList var1 = new ArrayList();
+      String var2 = "";
+
+      try {
+         BufferedReader var3 = new BufferedReader(new FileReader(var0));
+
+         try {
+            var3.readLine();
+
+            while((var2 = var3.readLine()) != null) {
+               String[] var4 = var2.split(",(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)");
+               if (var4.length >= 7) {
+                  String var5 = var4[0].replace("\"", "").trim();
+                  String var6 = var4[1].trim();
+                  double var7 = Double.parseDouble(var4[2]);
+                  int var9 = Integer.parseInt(var4[3]);
+                  int var10 = Integer.parseInt(var4[4]);
+                  int var11 = Integer.parseInt(var4[5]);
+                  String var12 = var4[6].trim();
+                  var1.add(new Book(var5, var6, var7, var9, var10, var11, var12));
+               }
+            }
+         } catch (Throwable var14) {
+            try {
+               var3.close();
+            } catch (Throwable var13) {
+               var14.addSuppressed(var13);
+            }
+
+            throw var14;
+         }
+
+         var3.close();
+      } catch (Exception var15) {
+         var15.printStackTrace();
+      }
+
+      return var1;
+   }
+}
+book.class
+// Source code is decompiled from a .class file using FernFlower decompiler.
+public class Book {
+   private String title;
+   private String author;
+   private double userRating;
+   private int reviews;
+   private int price;
+   private int year;
+   private String genre;
+
+   public Book(String var1, String var2, double var3, int var5, int var6, int var7, String var8) {
+      this.title = var1;
+      this.author = var2;
+      this.userRating = var3;
+      this.reviews = var5;
+      this.price = var6;
+      this.year = var7;
+      this.genre = var8;
+   }
+
+   public String getTitle() {
+      return this.title;
+   }
+
+   public String getAuthor() {
+      return this.author;
+   }
+
+   public double getUserRating() {
+      return this.userRating;
+   }
+
+   public int getReviews() {
+      return this.reviews;
+   }
+
+   public int getPrice() {
+      return this.price;
+   }
+
+   public int getYear() {
+      return this.year;
+   }
+
+   public String getGenre() {
+      return this.genre;
+   }
+
+   public void printDetails() {
+      System.out.println("Title: " + this.title + ", Author: " + this.author + ", Rating: " + this.userRating + ", Reviews: " + this.reviews + ", Price: $" + this.price + ", Year: " + this.year + ", Genre: " + this.genre);
+   }
+}
